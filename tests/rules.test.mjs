@@ -1,0 +1,12 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+globalThis.location = { search: '' }; globalThis.document = { documentElement: {}, addEventListener() {} };
+const { DESIGNS, realSize } = await import('../js/art.js'); const { ZONES } = await import('../js/body.js'); const R = await import('../js/rules.js');
+const base = { design: 'lavender', zone: 'forearm', cm: 10, x: 196, y: 206, rot: 0 };
+test('eight designs, four styles, two of each', () => { assert.equal(DESIGNS.length, 8); for (const s of ['fine', 'neo', 'geo', 'cyber']) assert.equal(DESIGNS.filter((d) => d.style === s).length, 2); });
+test('the longer side is always the size asked for', () => { for (const d of DESIGNS) for (const cm of [4, 9.5, 18]) assert.ok(Math.abs(Math.max(...realSize(d, cm)) - cm) < 1e-9); });
+test('bigger never costs less or takes less time', () => { for (const d of DESIGNS) for (const zone of Object.keys(ZONES)) { let p = 0, h = 0; for (let cm = 4; cm <= 18; cm += 0.5) { const q = R.quote({ ...base, design: d.id, zone, cm }); assert.ok(q.price >= p && q.hours >= h); p = q.price; h = q.hours; } } });
+test('deposit is part of the price', () => { for (const d of DESIGNS) for (const a of R.ARTISTS) { const q = R.quote({ ...base, design: d.id, cm: 4 }, a.id); assert.ok(q.deposit > 0 && q.deposit < q.price); } });
+test('distance is measured from the nearer edge', () => { const m = R.fromMark(base); assert.equal(m.side, 'above'); assert.ok(Math.abs(m.cm - (352 - 206 - 105) / 21) < 1e-9); assert.equal(R.fromMark({ ...base, y: 340 }).side, 'over'); });
+test('Mondays are closed and long sessions end by closing time', () => { assert.equal(R.free('mo', '2027-01-11', '11:00', 1), false); for (let i = 12; i < 18; i++) assert.equal(R.free('mo', `2027-01-${i}`, '18:30', 3.5), false); });
+test('a booked slot cannot be booked twice', () => { let hit = 0; for (let i = 12; i < 18; i++) for (const s of R.SLOTS) { const date = `2027-01-${i}`; if (R.free('mo', date, s, 1)) { hit++; assert.equal(R.free('mo', date, s, 1, [{ artist: 'mo', date, time: s }]), false); } } assert.ok(hit > 5); });
+test('every artist has at least one free slot in any fortnight', () => { for (const a of R.ARTISTS) for (let s = 0; s < 60; s += 7) { let n = 0; for (let i = 1; i < 15; i++) { const d = new Date(Date.UTC(2027, 0, s + i)).toISOString().slice(0, 10); n += R.SLOTS.filter((x) => R.free(a.id, d, x, 2)).length; } assert.ok(n > 3); } });
