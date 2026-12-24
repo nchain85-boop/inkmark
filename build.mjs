@@ -5,7 +5,7 @@ import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync } from 
 import { dirname, join } from 'node:path';
 execFileSync(process.execPath, ['--test', '--test-reporter=dot', 'tests/rules.test.mjs'], { stdio: 'inherit' });
 rmSync('dist', { recursive: true, force: true });
-const r = await build({ entryPoints: ['js/app.js', 'slides/slides.js', 'css/app.css', 'css/slides.css', ...(existsSync('css/plan.css') ? ['css/plan.css'] : [])], outdir: 'dist', outbase: '.', bundle: true, minify: true, format: 'esm', target: 'es2022', external: ['*.woff2'], logLevel: 'warning' });
+const r = await build({ entryPoints: ['js/app.js', 'slides/slides.js', 'css/app.css', 'css/slides.css', ...['css/plan.css', 'css/board.css'].filter(existsSync)], outdir: 'dist', outbase: '.', bundle: true, minify: true, format: 'esm', target: 'es2022', external: ['*.woff2'], logLevel: 'warning' });
 if (r.warnings.length) process.exit(1);
 for (const f of ['index.html', 'slides/index.html', 'fonts', 'icon.svg', 'share.jpg']) if (existsSync(f)) cpSync(f, join('dist', f), { recursive: true }); else { console.error('Missing', f); process.exit(1); }
 let bad = 0;
