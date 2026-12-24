@@ -7,6 +7,8 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window: keep going without saving */ } };
 
+if (Q.has('ns') || Q.has('still')) document.documentElement.classList?.add('in-card'); // inside a slide's phone: no desktop scrollbars
+
 let lang = ['zh', 'en'].includes(Q.get('lang')) ? Q.get('lang') : read('tw-lang') === 'en' ? 'en' : 'zh';
 export const getLang = () => lang;
 export const t = (zh, en) => (lang === 'zh' ? zh : en);

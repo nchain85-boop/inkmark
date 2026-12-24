@@ -13,3 +13,4 @@ svg { display: block; }
 #toast { position: fixed; z-index: 90; left: 50%; bottom: 104px; translate: -50% 12px; max-width: calc(100vw - 32px); opacity: 0; pointer-events: none; transition: opacity .18s, translate .18s; }
 #toast.on { opacity: 1; translate: -50% 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } }
+.in-card, .in-card * { scrollbar-width: none; } .in-card::-webkit-scrollbar, .in-card *::-webkit-scrollbar { display: none; }
