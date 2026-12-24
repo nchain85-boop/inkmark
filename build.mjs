@@ -7,7 +7,7 @@ execFileSync(process.execPath, ['--test', '--test-reporter=dot', 'tests/rules.te
 rmSync('dist', { recursive: true, force: true });
 const r = await build({ entryPoints: ['js/app.js', 'slides/slides.js', 'css/app.css', 'css/slides.css', ...['css/plan.css', 'css/board.css'].filter(existsSync)], outdir: 'dist', outbase: '.', bundle: true, minify: true, format: 'esm', target: 'es2022', external: ['*.woff2'], logLevel: 'warning' });
 if (r.warnings.length) process.exit(1);
-for (const f of ['index.html', 'slides/index.html', 'fonts', 'icon.svg', 'share.jpg']) if (existsSync(f)) cpSync(f, join('dist', f), { recursive: true }); else { console.error('Missing', f); process.exit(1); }
+for (const f of ['index.html', 'slides/index.html', 'fonts', 'icon.svg', 'touch.png', 'share.jpg']) if (existsSync(f)) cpSync(f, join('dist', f), { recursive: true }); else { console.error('Missing', f); process.exit(1); }
 let bad = 0;
 for (const page of ['index.html', 'slides/index.html']) for (const [, u] of readFileSync(join('dist', page), 'utf8').matchAll(/(?:src|href)="([^"#?]+)"/g)) if (!/^(https?:|data:)/.test(u) && !u.endsWith('/') && !existsSync(join('dist', dirname(page), u))) { console.error('Broken link in', page, u); bad++; }
 for (const f of ['app.css', 'slides.css']) for (const [, u] of readFileSync(join('dist/css', f), 'utf8').matchAll(/url\(([^)]+)\)/g)) if (!u.startsWith('data:') && !existsSync(join('dist/css', u.replace(/["']/g, '')))) { console.error('Missing font', f, u); bad++; }
